@@ -78,3 +78,67 @@ for (const en of [false, true]) {
     assert.notEqual(prompt([layer('ink')]), prompt([layer('ink')], { ink: true }))
   })
 }
+
+for (const en of [false, true]) {
+  const { layer, prompt, effects } = setup(en)
+  const label = en ? 'en' : 'zh'
+  test(label + ' · algorithm details append to the standard export for all 22 effects', () => {
+    for (const id of Object.keys(effects)) {
+      for (const mode of ['project', 'standalone']) {
+        const layers = [layer(id)]
+        const compact = prompt(layers, { mode })
+        const full = prompt(layers, { mode, algorithm: true })
+        assert.ok(full.startsWith(compact + '\n'), id)
+        const spec = full.slice(compact.length)
+        assert.ok(spec.includes('1. ' + layers[0].en + ' · '), id)
+        assert.ok(spec.trim().split('\n').at(-1).indexOf(' · ') < 0, id)
+        assert.doesNotMatch(full, /undefined|NaN|\[object Object\]/)
+        if (en) assert.doesNotMatch(full, /\p{Script=Han}/u)
+      }
+    }
+    const module = [{ cn: '菜单', en: 'Menu', desc: 'Menu' }]
+    assert.equal(prompt(module), prompt(module, { algorithm: true }))
+  })
+  test(label + ' · transparent paper keeps its own random stream and frame geometry', () => {
+    const items = [layer('mesh'), layer('paper', { opacity: 35 })]
+    const detail = prompt(items, { algorithm: true, mode: 'project' })
+    for (const token of [
+      '14280',
+      'n=531',
+      'Math.imul(n,1664525)',
+      '1013904223',
+      '4294967296',
+      '160+98·sin(0.5t)',
+      '109·sin(0.45t)',
+      'drawImage',
+      '35%',
+      'L=9·U()',
+      '1.6·U()',
+      '#f6e1ba80',
+      '#86382d52',
+      '#e9663855',
+    ])
+      assert.ok(detail.includes(token), token)
+    assert.doesNotMatch(detail, /sunset|日落|391,127/)
+    const standalone = prompt(items, { algorithm: true })
+    assert.equal(
+      standalone.slice(prompt(items).length),
+      detail.slice(prompt(items, { mode: 'project' }).length)
+    )
+    assert.match(prompt([layer('paper')], { algorithm: true }), /391,127/)
+    assert.doesNotMatch(prompt([layer('paper')], { algorithm: true, overlayOnly: true }), /391,127/)
+  })
+  test(label + ' · edited colors, density, radius and layer order reach the equations', () => {
+    const layers = [
+      layer('mesh', { value: 226 }),
+      layer('paper', { value: 31, opacity: 17, colors: ['#0A1B2C', '#AA00BB', '#32EDAB'] }),
+    ]
+    const detail = prompt(layers, { algorithm: true })
+    for (const token of ['r=226 px', '17%', '6510', '#0A1B2C80', '#32EDAB52', '#AA00BB55'])
+      assert.ok(detail.includes(token), token)
+    assert.ok(detail.includes('2. Paper Fibers · '))
+    const reordered = prompt(layers.reverse(), { algorithm: true })
+    assert.ok(reordered.includes('1. Paper Fibers · '))
+    assert.ok(reordered.includes('391,127'))
+  })
+}

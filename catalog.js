@@ -1,4 +1,3 @@
-// Adapted from Dot. See README.md.
 // Category, English title, Chinese title, Chinese description, English description, sample key.
 const references = [
   [

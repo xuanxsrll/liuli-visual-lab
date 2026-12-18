@@ -17,6 +17,7 @@ function start(saved = {}) {
     const scroll = window.scrollY
     const state = disposeLibrary()
     state.mode = mode
+    state.algorithm = algorithm.checked
     for (const [key, save] of Object.entries(studios)) state[key] = save()
     clearTimeout(timer)
     english = !english
@@ -37,16 +38,41 @@ function start(saved = {}) {
   const options = elem('div', 'modes')
   options.setAttribute('role', 'radiogroup')
   options.setAttribute('aria-labelledby', modeLabel.id)
-  modeBar.append(modeLabel, options)
+  const algorithmLabel = elem('label', 'algorithm-option')
+  const algorithm = elem('input')
+  algorithm.id = 'algorithm'
+  algorithm.type = 'checkbox'
+  algorithm.checked = saved.algorithm ?? params.get('algorithm') === '1'
+  algorithmLabel.title = tr(
+    '为可调效果附加绘制公式、采样与合成规则',
+    'Include drawing formulas, sampling and compositing rules for adjustable effects'
+  )
+  algorithmLabel.append(algorithm, tr('附绘制算法', 'Include math'))
+  algorithm.onchange = () => {
+    syncMode()
+    $('fallback').hidden = true
+    notify(
+      algorithm.checked
+        ? tr('已附加可调效果的绘制算法', 'Drawing algorithms enabled for adjustable effects')
+        : tr('使用常规提示词', 'Standard prompt selected')
+    )
+  }
+  modeBar.append(modeLabel, options, algorithmLabel)
+  const refreshers = []
   $('language').before(modeBar)
   function syncMode() {
     const link = new URL($('other').href)
     link.searchParams.set('mode', mode)
-    $('other').href = link.href
     const switchLink = new URL(location.href)
     switchLink.searchParams.set('lang', english ? 'zh' : 'en')
     switchLink.searchParams.set('mode', mode)
+    for (const url of [link, switchLink]) {
+      if (algorithm.checked) url.searchParams.set('algorithm', '1')
+      else url.searchParams.delete('algorithm')
+    }
+    $('other').href = link.href
     $('language').href = switchLink.href
+    refreshers.forEach((refresh) => refresh())
   }
   for (const [value, label] of Object.entries(labels)) {
     const choice = elem('label')
@@ -141,7 +167,15 @@ function start(saved = {}) {
     return { ...entry, hue: 0, opacity, colors: entry.colors?.slice(), cache: null }
   }
   function promptFor(items, caption, ink, overlayOnly = false) {
-    return buildPrompt(items, { mode, en: english, caption, ink, overlayOnly, path: pathData })
+    return buildPrompt(items, {
+      mode,
+      en: english,
+      caption,
+      ink,
+      overlayOnly,
+      path: pathData,
+      algorithm: algorithm.checked,
+    })
   }
   function renderer(canvas, small = false) {
     const ctx = canvas.getContext('2d'),
@@ -404,10 +438,55 @@ function start(saved = {}) {
       ink.hidden = !list.some((l) => l.id === 'ink')
       ink.textContent = view.point.active ? tr('停用墨水', 'Disable ink') : tr('启用墨水', 'Enable ink')
       ink.setAttribute('aria-label', ink.textContent)
+      refreshPrompt()
     }
+    const promptText = () => promptFor(list, title.value, view.point.active)
+    const panel = elem('details', 'prompt-panel')
+    const summary = elem('summary')
+    const field = elem('textarea')
+    field.readOnly = true
+    field.rows = 7
+    field.setAttribute('aria-label', tr('提示词内容', 'Prompt text'))
+    const exportText = btn(tr('保存为 TXT', 'Save TXT'), () => {
+      const link = elem('a')
+      const payload = new Blob([promptText()], { type: 'text/plain;charset=utf-8' })
+      link.href = URL.createObjectURL(payload)
+      link.download =
+        [
+          'liuli',
+          side,
+          mode,
+          algorithm.checked && list.some((l) => l.id) ? 'algorithm' : 'standard',
+          english ? 'en' : 'zh',
+        ]
+          .filter(Boolean)
+          .join('-') + '.txt'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+    })
+    const labelText = elem('span')
+    const actions = elem('div', 'prompt-actions')
+    actions.append(labelText, exportText)
+    panel.append(summary, field, actions)
+    controls.after(panel)
+    function refreshPrompt() {
+      panel.hidden = !list.length
+      const withMath = algorithm.checked && list.some((l) => l.id)
+      summary.textContent =
+        tr('预览提示词', 'Preview prompt') +
+        ' · ' +
+        labels[mode] +
+        (withMath ? tr(' + 绘制算法', ' + math') : '')
+      if (!panel.open) return
+      field.value = promptText()
+      labelText.textContent = field.value.length + tr(' 字符', ' characters')
+    }
+    panel.ontoggle = refreshPrompt
+    refreshers.push(refreshPrompt)
+    root.addEventListener('input', refreshPrompt)
     const copyAll = btn(
       side ? tr('复制提示词', 'Copy prompt') : tr('复制组合提示词', 'Copy composition'),
-      () => copy(promptFor(list, title.value, view.point.active)),
+      () => copy(promptText()),
       'copy'
     )
     copyAll.className = 'primary'
@@ -579,6 +658,7 @@ function start(saved = {}) {
     }
     const previous = saved[root.id]
     if (previous) {
+      panel.open = previous.previewOpen
       list = previous.items.map(({ en, colors, value, hue, opacity, backdrop }) => {
         const entry = catalog.find((e) => e.en === en)
         return { ...layer(entry), colors, value, hue, opacity, backdrop }
@@ -612,6 +692,7 @@ function start(saved = {}) {
         defaultCaption: !side && title.value === tr('浮光之间', 'Drifting light'),
         ink: view.point.active,
         paused: view.paused,
+        previewOpen: panel.open,
         scroll: root.scrollTop,
       }
     }

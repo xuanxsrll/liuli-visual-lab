@@ -19,13 +19,19 @@ An interactive visual dictionary for AI-assisted web design. Try an effect, tune
 | Try an idea in a fresh chat | **Standalone** (default) | Build a single offline HTML file that scales to its container. Include playback controls for animated backgrounds only. |
 | Apply a texture to an existing card or hero | **Existing project** | Follow the current stack and styling conventions, adapt to container size and device pixel ratio, and keep content and interactions intact. Name the target component when pasting. |
 
+## New in v1.1.1 · Export rendering algorithms
+
+For a closer match, select **Include math** in the header. This works in both prompt modes and in the A/B view. Expand **Preview prompt** below the canvas to check the output, then select **Save TXT** to keep a copy. [View the controls](docs/algorithm.png)
+
+The 22 adjustable effects include formulas, sampling order and compositing rules based on your settings. For example, at density 68 the Paper Fibers prompt specifies 14,280 short straight strokes generated from seed 531. In the cover below, the strokes go on a transparent layer that is composited once at 35% opacity. UI-only entries keep their short descriptions.
+
 ## Make a textured cover
 
 [Open the paper preset](https://xuanxsrll.github.io/liuli-visual-lab/?example=paper&mode=project&lang=en#studio). Lower the opacity of Paper Fibers to 0%, then bring it back to 35% to see the texture over the gradient.
 
 [![Paper Fibers at 35% opacity over Mesh Gradient, with the fiber layer’s base artwork turned off](docs/paper.png)](https://xuanxsrll.github.io/liuli-visual-lab/?example=paper&mode=project&lang=en#studio)
 
-To recreate it, clear the canvas and caption. Add **Mesh Gradient**, then **Paper Fibers**. Leave **Include base artwork** off and set the fiber opacity to **35%**. Here is the full prompt copied in **Existing project** mode.
+To recreate it, clear the canvas and caption. Add **Mesh Gradient**, then **Paper Fibers**. Leave **Include base artwork** off and set the fiber opacity to **35%**. Select **Existing project** and leave **Include math** off to copy the standard prompt below.
 
 ```text
 Apply these effects to the target component using the existing stack and styling conventions. Preserve content, semantics and behavior. Do not create a demo page or add external assets or effects libraries.
@@ -49,7 +55,7 @@ Keep text readable and keyboard focus visible.
 <details>
 <summary>Controls and limitations</summary>
 
-- Switching between English and Chinese retains the export mode, layers, settings and custom caption. Card samples restart. Separate search terms with spaces.
+- Switching languages preserves your prompt mode, **Include math** choice, layer settings and custom caption. Card samples restart. Separate search terms with spaces.
 - On narrow screens, tap **Add** and then **Back to library** to return to the card. Layers run from bottom to top. Use the arrows to reorder or × to remove. Interface modules appear below the canvas.
 - Copying a layer preserves transparency within the composition. Copying a card uses its independent preview. The prompt omits zero hue rotation and default 100% opacity.
 - If clipboard access is blocked, use Ctrl+C, ⌘C or a long press to copy the selected text. Copy your prompt before refreshing or closing the page. Edits are temporary.
@@ -62,10 +68,10 @@ Keep text readable and keyboard focus visible.
 
 Edit the source directly. See `effects.js` for rendering, `catalog.js` and `samples.js` for entries and demos, `app.js` and `language.js` for the bilingual interface, and `prompts.js` for prompt generation.
 
-Developers can run `node --test tests/prompts.test.cjs` to check both modes, parameter handling and the README examples. Using the lab itself requires no Node.js installation.
+Developers can run `node --test tests/prompts.test.cjs` to check both modes, rendering instructions, parameter handling and the README examples. Using the lab itself requires no Node.js installation.
 
 </details>
 
 [Effects and references](docs/references.md) · [Report an issue or suggest an improvement](https://github.com/xuanxsrll/liuli-visual-lab/issues)
 
-Released under the [MIT License](LICENSE). The catalog and some inline demos were adapted from an earlier Dot version with the project owner’s permission. External references retain their respective licenses.
+Released under the [MIT License](LICENSE). External references retain their respective licenses.

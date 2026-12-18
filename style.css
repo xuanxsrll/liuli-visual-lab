@@ -694,7 +694,7 @@ textarea {
 .modes input:focus-visible + span {
   outline: 3px solid #409a85;
 }
-@media (max-width: 800px) {
+@media (max-width: 850px) {
   :root {
     --sticky: 206px;
   }
@@ -794,5 +794,85 @@ textarea {
   }
   .compare .head .primary {
     padding: 6px;
+  }
+}
+
+.algorithm-option,
+.prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.algorithm-option {
+  cursor: pointer;
+  color: var(--ink);
+  white-space: nowrap;
+  min-height: 34px;
+}
+.algorithm-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.algorithm-option:has(:checked) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.prompt-panel {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7faf8;
+}
+.prompt-panel summary {
+  padding: 9px 11px;
+  color: var(--accent);
+  font-weight: 550;
+  border-radius: 10px;
+}
+.prompt-panel textarea {
+  margin: 0;
+  display: block;
+  background: white;
+  border: solid var(--line);
+  border-width: 1px 0;
+  resize: vertical;
+  padding: 10px 12px;
+  line-height: 1.7;
+  font-size: 13px;
+}
+.prompt-actions {
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 1000px) {
+  #mode-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mode-bar {
+    gap: 8px;
+  }
+}
+@media (max-width: 390px) {
+  .mode-bar {
+    gap: 3px;
+  }
+  .modes span {
+    padding: 5px;
+  }
+  .algorithm-option {
+    gap: 4px;
+  }
+  .algorithm-option input {
+    width: 14px;
+    height: 14px;
   }
 }

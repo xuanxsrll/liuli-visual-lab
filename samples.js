@@ -1,4 +1,3 @@
-// Inline adaptation of Dot's catalog samples. See README.md.
 function mountSample(host, e) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const root = host.attachShadow({ mode: 'open' })
