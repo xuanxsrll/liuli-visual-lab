@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>琉璃的视觉参考台 · Visual Lab</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap top">
+      <h1>
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <g fill="currentColor" transform="rotate(-27 18 18)">
+            <rect x="2" y="6" width="9" height="24" rx="4.5" />
+            <rect x="13.5" y="1" width="9" height="34" rx="4.5" />
+            <rect x="25" y="6" width="9" height="24" rx="4.5" />
+          </g></svg
+        ><span id="brand">琉璃的视觉参考台</span>
+      </h1>
+      <a class="btn" id="language" href="?lang=en">English</a
+      ><a id="other" href="compare.html" target="_blank" rel="noopener" class="btn" data-icon="compare"
+        >背景 A/B ↗</a
+      >
+    </div>
+    <div class="wrap filters">
+      <label class="search" data-icon="search"
+        ><input
+          id="search"
+          type="search"
+          aria-label="搜索词条"
+          placeholder="搜索中英文词条，如 玻璃 / Glass"
+          autocomplete="off"
+      /></label>
+      <select id="group" aria-label="分类">
+        <option value="">全部分类</option>
+      </select>
+      <label class="check"><input type="checkbox" id="only" role="switch" />仅有演示</label>
+      <a class="mobile btn" href="#studio">画布 <span id="n"></span></a>
+    </div>
+  </header>
+  <main class="wrap layout">
+    <section id="library">
+      <div class="section">
+        <h2>参考库</h2>
+        <span id="total" aria-live="polite"></span><button id="clear" hidden>清除筛选</button>
+      </div>
+      <div id="results"></div>
+    </section>
+    <aside id="studio"></aside>
+  </main>
+  <div id="toast" role="status"></div>
+  <section id="fallback" hidden>
+    <button id="close">关闭</button
+    ><label>请选中提示词复制<textarea readonly rows="6"></textarea></label>
+  </section>
+  <script src="language.js"></script>
+  <script src="catalog.js"></script>
+  <script src="samples.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</html>
