@@ -1,35 +1,71 @@
 # Liuli’s Visual Lab · 琉璃的视觉参考台
 
-[中文说明](README.md) · **English** · [Download the offline ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip) · [MIT](LICENSE)
+**[Live demo](https://xuanxsrll.github.io/liuli-visual-lab/?lang=en)** · [A/B comparison](https://xuanxsrll.github.io/liuli-visual-lab/compare.html?lang=en) · [Offline ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip) · [中文](README.md) · [MIT](LICENSE)
 
-Explore web design effects offline. Search in English or Chinese, try a live sample, layer colors and textures, then copy a self-contained prompt describing your composition.
+An interactive visual dictionary for AI-assisted web design. Try an effect, tune the colors and layer textures, then copy a prompt with the exact settings and drawing order for your coding assistant.
 
-**133 entries · 124 with demos · 22 adjustable effects**. Some entries share a sample. Nine entries are definitions only.
+**133 bilingual entries · 124 with demos · 22 adjustable effects**. Plain HTML, CSS and JavaScript. No installation, build step or API key.
 
-![English interface with the visual library on the left and the layer editor on the right](docs/en.png)
+[![English library, canvas, layer editor and prompt destination switch](docs/en.png)](https://xuanxsrll.github.io/liuli-visual-lab/?lang=en)
 
-## Quick start
+## From preview to prompt
 
-1. Download and **extract the entire ZIP**. Open **index.html** in a recent version of Edge or Chrome. To get the source, choose **Code → Download ZIP** on GitHub. No installation, build, server or account is required.
-2. Select **English** in the header. Switch back with **中文**. Search by either language or combine keywords with spaces. Try “Paper Fibers” or “纸纤维”.
-3. Choose **Adjust** on a card, then **Add** or drag it onto the canvas. On narrow screens, tap **Add** and return with **Back to library**.
-4. Expand a layer. Pick colors or enter six-digit HEX values. Tune hue, opacity and the effect parameter. Layers run from bottom to top. Use the arrows to reorder them or × to remove one. Some textures include optional base artwork. Interface samples appear below the canvas.
-5. Type a caption or leave it blank. **Copy composition** exports the descriptions, palette, settings and order in the selected language. A card or layer can also be copied separately. If clipboard access is unavailable, press Ctrl+C or ⌘C, or long-press the selected text.
+1. **Find an effect.** Search for “Reeded Glass” or “长虹玻璃” and try the sample on the card.
+2. **Compose the background.** Select **Add** or drag a card onto the canvas. Adjust HEX colors, hue, opacity and layer order.
+3. **Choose a destination and copy.** Select a mode in the header and click **Copy composition**. Individual cards and layers use the same mode.
 
-### Two experiments
+| Goal | Mode | What the prompt asks your assistant to do |
+| --- | --- | --- |
+| Try an idea in a fresh chat | **Standalone** (default) | Build a single offline HTML file that scales to its container. Include playback controls for animated backgrounds only. |
+| Apply a texture to an existing card or hero | **Existing project** | Follow the current stack and styling conventions, adapt to container size and device pixel ratio, and keep content and interactions intact. Name the target component when pasting. |
 
-- **Make a textured cover.** Clear the layers. Add Mesh Gradient and then Paper Fibers. Leave the fiber layer’s base artwork off, reduce its opacity to 35% and add a caption. Reset restores the original example.
-- **Compare one variable.** Open **compare.html** and select English. Set A to Reeded Glass, choose **Copy A to B**, then change only the pitch in B. Frosted and reeded glass share the same fictional ORBIT poster. Use **Replay both** to compare animations.
+## Make a textured cover
 
-## Behavior and limitations
+[Open the paper preset](https://xuanxsrll.github.io/liuli-visual-lab/?example=paper&mode=project&lang=en#studio). Lower the opacity of Paper Fibers to 0%, then bring it back to 35% to see the texture over the gradient.
 
-- Language changes retain the composition, colors, parameters and custom captions. Samples restart. Refreshing or closing the page clears edits, so copy the prompt first.
-- Fluid Ink uses soft glows and fading trails to approximate ink. The card stays still. Select **Enable ink** on the large canvas to animate it. The canvas starts paused when the system requests reduced motion.
-- The app generates prompts locally. It makes no AI requests and uploads nothing. Paste a prompt into another tool if desired. Use fictional data in the samples.
-- [Effects and references](docs/references.md) · [Report an issue or suggest an improvement](https://github.com/xuanxsrll/liuli-visual-lab/issues)
+[![Paper Fibers at 35% opacity over Mesh Gradient, with the fiber layer’s base artwork turned off](docs/paper.png)](https://xuanxsrll.github.io/liuli-visual-lab/?example=paper&mode=project&lang=en#studio)
 
-## Development and license
+To recreate it, clear the canvas and caption. Add **Mesh Gradient**, then **Paper Fibers**. Leave **Include base artwork** off and set the fiber opacity to **35%**. Here is the full prompt copied in **Existing project** mode.
 
-Edit the HTML, CSS and JavaScript directly. See `effects.js` for rendering, `catalog.js` and `samples.js` for entries and demos, and `app.js` and `language.js` for the interface and localization. Test both pages offline, including language switching, narrow screens and prompt copying.
+```text
+Apply these effects to the target component using the existing stack and styling conventions. Preserve content, semantics and behavior. Do not create a demo page or add external assets or effects libraries.
+Base surface #101928. Composite layers bottom to top with source-over. Render text and controls separately.
+1. Mesh Gradient. Drift two radial gradients over a solid base with soft edges. Full background · base #572594 / primary #ff654a / accent #f5c763, radius 370 px (range 150–520 px). Scale with the container, using about 61.7% of its width.
+2. Paper Fibers. Overlay short light and dark fibers with fixed noise. Keep the texture still and flicker-free. Transparent overlay without base artwork · #f6e1ba / #e96638 / #86382d, opacity 35%, density 68 (range 5–100).
+Redraw for container size and device pixel ratio (DPR). Keep the background from intercepting foreground input.
+Cache static layers and redraw them only when dimensions or parameters change.
+Use existing motion controls. Start still under prefers-reduced-motion and pause when off screen.
+Keep text readable and keyboard focus visible.
+```
+
+## Compare reeded glass at two pitches
+
+[Compare 14 px with 34 px](https://xuanxsrll.github.io/liuli-visual-lab/compare.html?example=reed&lang=en). Both sides use the same fictional ORBIT poster. Only the pitch changes. Use **Copy A to B** to start from identical settings, then adjust one parameter on B. Use **Replay both** for motion comparisons.
+
+## Run offline
+
+[Download the ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip), extract the entire folder and open `index.html` in a recent version of Edge or Chrome. Select **English** in the header. Open `compare.html` for A/B previews. The lab generates prompts in your browser. It makes no AI requests and does not upload your edits.
+
+<details>
+<summary>Controls and limitations</summary>
+
+- Switching between English and Chinese retains the export mode, layers, settings and custom caption. Card samples restart. Separate search terms with spaces.
+- On narrow screens, tap **Add** and then **Back to library** to return to the card. Layers run from bottom to top. Use the arrows to reorder or × to remove. Interface modules appear below the canvas.
+- Copying a layer preserves transparency within the composition. Copying a card uses its independent preview. The prompt omits zero hue rotation and default 100% opacity.
+- If clipboard access is blocked, use Ctrl+C, ⌘C or a long press to copy the selected text. Copy your prompt before refreshing or closing the page. Edits are temporary.
+- Some entries share a sample. Nine are definitions only. Fluid Ink approximates ink with soft glows and fading trails. The card stays still. Enable the effect manually on the large canvas. The canvas starts paused for reduced motion.
+
+</details>
+
+<details>
+<summary>Development and tests</summary>
+
+Edit the source directly. See `effects.js` for rendering, `catalog.js` and `samples.js` for entries and demos, `app.js` and `language.js` for the bilingual interface, and `prompts.js` for prompt generation.
+
+Developers can run `node --test tests/prompts.test.cjs` to check both modes, parameter handling and the README examples. Using the lab itself requires no Node.js installation.
+
+</details>
+
+[Effects and references](docs/references.md) · [Report an issue or suggest an improvement](https://github.com/xuanxsrll/liuli-visual-lab/issues)
 
 Released under the [MIT License](LICENSE). The catalog and some inline demos were adapted from an earlier Dot version with the project owner’s permission. External references retain their respective licenses.

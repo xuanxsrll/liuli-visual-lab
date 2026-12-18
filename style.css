@@ -529,7 +529,8 @@ aside select {
 }
 #toast {
   pointer-events: none;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 92vw;
 }
 #fallback {
   width: min(92%, 630px);
@@ -653,9 +654,79 @@ textarea {
   right: 47px;
 }
 
-#language {
-  margin-left: auto;
+/* All copy actions share one destination, including cards and A/B panes. */
+.mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 10px 0 auto;
+  color: var(--muted);
+  font-size: 13px;
 }
+.modes {
+  display: flex;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.modes label {
+  position: relative;
+  cursor: pointer;
+}
+.modes input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.modes span {
+  display: block;
+  padding: 4px 13px;
+  border-radius: 7px;
+  font-weight: 550;
+}
+.modes input:checked + span {
+  background: white;
+  color: var(--accent);
+  box-shadow: 0 1px 4px #142e241c;
+}
+.modes input:focus-visible + span {
+  outline: 3px solid #409a85;
+}
+@media (max-width: 800px) {
+  :root {
+    --sticky: 206px;
+  }
+  .top {
+    height: auto;
+    padding: 9px 0;
+    flex-wrap: wrap;
+    row-gap: 9px;
+  }
+  #language {
+    margin-left: auto;
+  }
+  .mode-bar {
+    order: 1;
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .modes span {
+    padding: 4px 10px;
+  }
+}
+@media (max-width: 390px) {
+  .mode-bar {
+    font-size: 12px;
+  }
+  .modes span {
+    padding: 4px 7px;
+  }
+}
+
 :lang(en) .caption h3 {
   overflow-wrap: anywhere;
 }
@@ -713,4 +784,15 @@ textarea {
   }
 }
 
-@media(max-width:390px){.compare .head h2, #brand {font-size:14px}.compare .head {gap:4px}.compare .head .primary{padding:6px}}
+@media (max-width: 390px) {
+  .compare .head h2,
+  #brand {
+    font-size: 14px;
+  }
+  .compare .head {
+    gap: 4px;
+  }
+  .compare .head .primary {
+    padding: 6px;
+  }
+}

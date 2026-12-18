@@ -16,6 +16,7 @@ function start(saved = {}) {
     event.preventDefault()
     const scroll = window.scrollY
     const state = disposeLibrary()
+    state.mode = mode
     for (const [key, save] of Object.entries(studios)) state[key] = save()
     clearTimeout(timer)
     english = !english
@@ -23,6 +24,51 @@ function start(saved = {}) {
     start(state)
     window.scrollTo(0, scroll)
   }
+  const params = new URLSearchParams(location.search)
+  const example = params.get('example')
+  let mode = saved.mode ?? (params.get('mode') === 'project' ? 'project' : 'standalone')
+  const labels = {
+    standalone: tr('独立示例', 'Standalone'),
+    project: tr('融入项目', 'Existing project'),
+  }
+  const modeBar = elem('div', 'mode-bar')
+  const modeLabel = elem('span', '', tr('提示词用途', 'Prompt for'))
+  modeLabel.id = 'mode-label'
+  const options = elem('div', 'modes')
+  options.setAttribute('role', 'radiogroup')
+  options.setAttribute('aria-labelledby', modeLabel.id)
+  modeBar.append(modeLabel, options)
+  $('language').before(modeBar)
+  function syncMode() {
+    const link = new URL($('other').href)
+    link.searchParams.set('mode', mode)
+    $('other').href = link.href
+    const switchLink = new URL(location.href)
+    switchLink.searchParams.set('lang', english ? 'zh' : 'en')
+    switchLink.searchParams.set('mode', mode)
+    $('language').href = switchLink.href
+  }
+  for (const [value, label] of Object.entries(labels)) {
+    const choice = elem('label')
+    const radio = elem('input')
+    radio.type = 'radio'
+    radio.name = 'mode'
+    radio.value = value
+    radio.checked = value === mode
+    radio.onchange = () => {
+      mode = value
+      syncMode()
+      $('fallback').hidden = true
+      notify(
+        mode === 'project'
+          ? tr('按现有技术栈生成提示词，保留项目内容', 'Adapt to the existing stack and content')
+          : tr('生成单文件离线示例的提示词', 'Prompt for a self-contained HTML file')
+      )
+    }
+    choice.append(radio, elem('span', '', label))
+    options.append(choice)
+  }
+  syncMode()
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
   const icons = {
     search: 'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
@@ -72,7 +118,7 @@ function start(saved = {}) {
     $('fallback').hidden = true
     try {
       await navigator.clipboard.writeText(text)
-      notify(tr('已复制提示词', 'Prompt copied'))
+      notify(tr('已复制提示词 · ', 'Copied · ') + labels[mode])
     } catch {
       $('fallback').hidden = false
       const area = $('fallback').querySelector('textarea')
@@ -94,87 +140,8 @@ function start(saved = {}) {
   function layer(entry, opacity = 100) {
     return { ...entry, hue: 0, opacity, colors: entry.colors?.slice(), cache: null }
   }
-  function promptFor(list, title, ink = false) {
-    if (english) {
-      let first = true
-      const lines = list.map((l, i) => {
-        const fx = effects[l.id]
-        const prefix = i + 1 + '. ' + l.en + '. ' + l.desc + ' '
-        if (!fx)
-          return (
-            prefix +
-            'Place as a separate module below the canvas, in list order. Use #DCE9E6 and #14312C as surface and text defaults. Provide touch and keyboard input and 240ms ease-out transitions where applicable.'
-          )
-        const base = first || l.backdrop || !fx.overlay
-        first = false
-        return (
-          prefix +
-          (base ? 'Full background. ' : 'Transparent overlay. Omit the base color and illustration. ') +
-          'Palette in base, primary, accent order: ' +
-          l.colors.join(' / ') +
-          '. Apply hue-rotate(' +
-          l.hue +
-          'deg) with ' +
-          l.opacity +
-          '% opacity. ' +
-          l.param +
-          ' = ' +
-          l.value +
-          '. ' +
-          (l.desc === fx.desc ? '' : fx.desc) +
-          (l.id === 'ink' ? (ink ? ' Ink enabled.' : ' Start with ink disabled.') : '') +
-          (l.id === 'path' ? ' Path d="' + pathData + '".' : '')
-        )
-      })
-      return [
-        'Build an offline responsive HTML/CSS/JS demo with fictional content and no external dependencies.',
-        'Use a 600×330 canvas on #101928. Composite backgrounds bottom to top with source-over. Apply hue and opacity per layer. Keep interface modules outside the bitmap.',
-        ...lines,
-        title
-          ? 'Set ' +
-            JSON.stringify(title) +
-            ' in bold white at bottom left over a dark fade. Leave the subject visible.'
-          : 'Leave the canvas uncaptioned.',
-        'Keep focus visible and maintain contrast. Include pause, replay and reset. Start paused for reduced motion. Support tap as well as pointer input.',
-      ].join('\n')
-    }
-    let first = true
-    const lines = list.map((l, i) => {
-      const fx = effects[l.id]
-      let rule =
-        '作为独立界面模块呈现在画布下方，按列表先后排列。默认表面 #DCE9E6、正文 #14312C，形状与配色按词条需要调整。交互提供触控和键盘入口，常规过渡 240ms ease-out。'
-      if (fx) {
-        const isBase = first || l.backdrop || !fx.overlay
-        rule =
-          (isBase ? '完整背景' : '透明叠层') +
-          '，原色按底色、主色、辅色顺序取 ' +
-          l.colors.join(' / ') +
-          '，整层 hue-rotate(' +
-          l.hue +
-          'deg)，不透明度 ' +
-          l.opacity +
-          '%，' +
-          l.param +
-          ' = ' +
-          l.value +
-          '。' +
-          (!isBase ? '省略底色与示意底图。' : '') +
-          (fx.desc === l.desc ? '' : fx.desc)
-        if (l.id === 'ink') rule += ink ? '当前已启用。' : '当前静态待机。'
-        if (l.id === 'path') rule += '路径 d="' + pathData + '"。'
-        first = false
-      }
-      return i + 1 + '. ' + l.cn + ' / ' + l.en + '。' + l.desc + rule
-    })
-    return [
-      '请制作一个可离线运行的响应式原生 HTML/CSS/JS 网页视觉示例，使用虚构内容，不依赖外部资源。',
-      '画布坐标 600×330，底板 #101928。按下列序号从底向上使用 source-over 合成背景，各层独立处理色相与透明度。界面模块不参与像素叠加。',
-      ...lines,
-      title
-        ? '顶层左下角用白色粗体显示 ' + JSON.stringify(title) + '，加暗色渐隐衬底，勿遮住关键主体。'
-        : '画布不额外叠加标题。',
-      '保留文字对比度与键盘焦点，提供暂停、重播和重置。系统要求减少动态时默认静止。指针交互兼容触屏点按。',
-    ].join('\n')
+  function promptFor(items, caption, ink, overlayOnly = false) {
+    return buildPrompt(items, { mode, en: english, caption, ink, overlayOnly, path: pathData })
   }
   function renderer(canvas, small = false) {
     const ctx = canvas.getContext('2d'),
@@ -202,7 +169,7 @@ function start(saved = {}) {
           ink = l.id === 'ink',
           dynamic = fx.motion && (!ink || point.active)
         const time = ink && !point.active ? 0 : elapsed
-        const base = i === 0 || l.backdrop
+        const base = paintsBase(l, i === 0)
         const key = [
           base,
           l.colors,
@@ -380,6 +347,7 @@ function start(saved = {}) {
       '%'
     )
   }
+  const cardLayers = new Map()
   function studio(root, side = '') {
     let list = [],
       selected,
@@ -522,9 +490,10 @@ function start(saved = {}) {
             l.colors.length === 1 ? l.colors[0] : 'linear-gradient(135deg,' + l.colors + ')'
         name.prepend(dot)
         row.append(name)
+        const overBackground = l.overlay && list.slice(0, i).some((x) => x.id)
         const single = btn(
           tr('复制当前词条', 'Copy layer prompt'),
-          () => copy(promptFor([l], title.value, view.point.active)),
+          () => copy(promptFor([l], title.value, view.point.active, overBackground && !l.backdrop)),
           'copy',
           true
         )
@@ -569,7 +538,7 @@ function start(saved = {}) {
                 dot.style.background =
                   l.colors.length === 1 ? l.colors[0] : 'linear-gradient(135deg,' + l.colors + ')'
               },
-              effects[l.id].overlay && list.slice(0, i).some((x) => x.id),
+              overBackground,
               render
             )
           else box.append(elem('p', '', l.desc + tr('  ·  独立模块', ' · Separate module')))
@@ -605,7 +574,7 @@ function start(saved = {}) {
       e.preventDefault()
       root.classList.remove('over')
       const index = e.dataTransfer.getData('application/x-visual-lab')
-      const item = /^\d+$/.test(index) ? catalog[index] : null
+      const item = /^\d+$/.test(index) ? cardLayers.get(Number(index)) : null
       if (item && !side) add(item)
     }
     const previous = saved[root.id]
@@ -621,6 +590,17 @@ function start(saved = {}) {
       view.pause(previous.paused)
       render()
       root.scrollTop = previous.scroll
+    } else if (!side && example === 'paper') {
+      list = [layer(effects.mesh), layer(effects.paper, 35)]
+      selected = list[1]
+      title.value = ''
+      title.oninput()
+      render()
+    } else if (side && example === 'reed') {
+      selected = layer(effects.reed)
+      selected.value = side === 'A' ? 14 : 34
+      list = [selected]
+      render()
     } else reset()
     studios[root.id] = () => {
       view.destroy()
@@ -662,6 +642,9 @@ function start(saved = {}) {
     }
   } else {
     const work = studio($('studio'))
+    if (example === 'paper' && !saved.studio && matchMedia('(max-width: 850px)').matches) {
+      requestAnimationFrame(() => $('studio').scrollIntoView())
+    }
     const search = $('search'),
       group = $('group'),
       only = $('only'),
@@ -673,6 +656,7 @@ function start(saved = {}) {
       cleanup = []
       const words = search.value.toLowerCase().trim().split(/\s+/)
       results.replaceChildren()
+      cardLayers.clear()
       catalog.forEach((e, index) => {
         if ((group.value && e.group !== group.value) || (only.checked && !e.id && !e.demo)) return
         if (!words.every((w) => [e.cn, e.en, e.group, e.desc].join(' ').toLowerCase().includes(w)))
@@ -681,6 +665,7 @@ function start(saved = {}) {
           card = elem('article'),
           caption = elem('div', 'caption'),
           foot = elem('div', 'foot')
+        cardLayers.set(index, item)
         card.draggable = true
         card.ondragstart = (ev) => {
           if (ev.target === card) {
