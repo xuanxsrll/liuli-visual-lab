@@ -1,8 +1,8 @@
-# 琉璃的视觉参考台 · Liuli’s Visual Lab
+# <img src="brand/liuli.png" width="40" height="40" alt="" /> 琉璃 · 网页特效与提示词工作台
 
-**[在线体验](https://xuanxsrll.github.io/liuli-visual-lab/)** · [A/B 对照台](https://xuanxsrll.github.io/liuli-visual-lab/compare.html) · [下载离线版 ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip) · [English](README.en.md) · [MIT](LICENSE)
+**[在线体验](https://xuanxsrll.github.io/liuli-visual-lab/)** · [A/B 对照台](https://xuanxsrll.github.io/liuli-visual-lab/compare.html) · [下载离线版 ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip) · [English](README.en.md) · [代码 MIT](LICENSE) · [标志使用说明](brand/NOTICE.md)
 
-给 AI 编程和网页设计用的交互式视觉词典。先看效果、调颜色、叠图层，再把你选定的色值、参数和绘制顺序复制给 AI。
+不知道怎么向 AI 描述网页特效？先看效果、调颜色、叠图层，再把你选定的色值、参数和绘制顺序复制给 AI。
 
 **133 个中英词条 · 124 项带演示 · 22 种可调效果**。原生 HTML、CSS 和 JavaScript，无需安装、构建或 API Key。
 
@@ -19,7 +19,7 @@
 | 单开一个对话看效果 | **独立示例**（默认） | 生成离线单文件 HTML，按容器缩放。只有动态背景才要求播放控制。 |
 | 给已有页面的卡片或首屏加质感 | **融入项目** | 沿用现有技术栈和组件样式，适配容器和设备像素比，保留原文与交互。粘贴时请指定目标组件。 |
 
-## v1.1.1 新增绘制算法导出
+## 导出绘制算法
 
 需要精确复现时，勾选顶部的「**附绘制算法**」。两种用途和 A/B 对照台都支持这个选项。展开画布下方的「预览提示词」可查看完整内容，点「保存为 TXT」即可带走当前方案。[查看界面](docs/algorithm.png)
 
@@ -68,10 +68,10 @@
 
 直接编辑原生文件。`effects.js` 定义并绘制效果，`catalog.js` 和 `samples.js` 提供词条与小样，`app.js` 和 `language.js` 管理交互与双语界面，`prompts.js` 生成提示词。
 
-开发者可用 Node.js 运行 `node --test tests/prompts.test.cjs` 检查两种模式、绘制算法、参数和 README 示例。使用参考台本身无需 Node.js。
+开发者可用 Node.js 运行 `node --test tests/prompts.test.cjs` 检查两种模式、绘制算法、参数和 README 示例。使用工作台本身无需 Node.js。
 
 </details>
 
 [效果清单与研究资料](docs/references.md) · [反馈问题或建议](https://github.com/xuanxsrll/liuli-visual-lab/issues)
 
-采用 [MIT 许可证](LICENSE)。外部参考项目保留各自许可。
+代码采用 [MIT 许可证](LICENSE)。琉璃 Logo 单独保留版权，不在 MIT 授权范围内。发布自己的版本时，请[替换品牌标志](brand/NOTICE.md)。外部参考项目保留各自许可。

@@ -1,8 +1,8 @@
-# Liuli’s Visual Lab · 琉璃的视觉参考台
+# <img src="brand/liuli.png" width="40" height="40" alt="" /> Liuli · Web Effects & Prompt Studio
 
-**[Live demo](https://xuanxsrll.github.io/liuli-visual-lab/?lang=en)** · [A/B comparison](https://xuanxsrll.github.io/liuli-visual-lab/compare.html?lang=en) · [Offline ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip) · [中文](README.md) · [MIT](LICENSE)
+**[Live demo](https://xuanxsrll.github.io/liuli-visual-lab/?lang=en)** · [A/B comparison](https://xuanxsrll.github.io/liuli-visual-lab/compare.html?lang=en) · [Offline ZIP](https://github.com/xuanxsrll/liuli-visual-lab/releases/latest/download/liuli-visual-lab.zip) · [中文](README.md) · [Code under MIT](LICENSE) · [Logo terms](brand/NOTICE.md)
 
-An interactive visual dictionary for AI-assisted web design. Try an effect, tune the colors and layer textures, then copy a prompt with the exact settings and drawing order for your coding assistant.
+Find the right words for a web effect you can picture. Try an effect, tune the colors and layer textures, then copy a prompt with the exact settings and drawing order for your coding assistant.
 
 **133 bilingual entries · 124 with demos · 22 adjustable effects**. Plain HTML, CSS and JavaScript. No installation, build step or API key.
 
@@ -19,7 +19,7 @@ An interactive visual dictionary for AI-assisted web design. Try an effect, tune
 | Try an idea in a fresh chat | **Standalone** (default) | Build a single offline HTML file that scales to its container. Include playback controls for animated backgrounds only. |
 | Apply a texture to an existing card or hero | **Existing project** | Follow the current stack and styling conventions, adapt to container size and device pixel ratio, and keep content and interactions intact. Name the target component when pasting. |
 
-## New in v1.1.1 · Export rendering algorithms
+## Export rendering algorithms
 
 For a closer match, select **Include math** in the header. This works in both prompt modes and in the A/B view. Expand **Preview prompt** below the canvas to check the output, then select **Save TXT** to keep a copy. [View the controls](docs/algorithm.png)
 
@@ -74,4 +74,4 @@ Developers can run `node --test tests/prompts.test.cjs` to check both modes, ren
 
 [Effects and references](docs/references.md) · [Report an issue or suggest an improvement](https://github.com/xuanxsrll/liuli-visual-lab/issues)
 
-Released under the [MIT License](LICENSE). External references retain their respective licenses.
+The code is available under the [MIT License](LICENSE). The Liuli logo is reserved and excluded from that license. [Replace the logo](brand/NOTICE.md) when distributing your own version. External references retain their respective licenses.

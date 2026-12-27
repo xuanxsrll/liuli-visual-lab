@@ -17,9 +17,10 @@ function localizeHeader() {
     const nav = document.getElementById('other')
     nav.href += '?lang=en'
     const main = !!document.getElementById('library')
-    document.title = main ? 'Liuli’s Visual Lab' : 'A/B backgrounds · Liuli’s Visual Lab'
-    document.getElementById('brand').textContent = main ? 'Liuli’s Visual Lab' : 'A/B backgrounds'
-    nav.textContent = main ? 'A/B ↗' : 'Lab ↗'
+    document.title = (main ? '' : 'A/B backgrounds · ') + 'Liuli · Web Effects & Prompt Studio'
+    document.querySelector('#brand b').textContent = 'Liuli'
+    document.getElementById('product').textContent = main ? 'Web Effects & Prompt Studio' : 'A/B backgrounds'
+    nav.textContent = main ? 'A/B ↗' : 'Studio ↗'
     document.getElementById('close').textContent = 'Close'
     document.querySelector('#fallback label').firstChild.textContent = 'Select and copy this prompt'
     if (main) {
